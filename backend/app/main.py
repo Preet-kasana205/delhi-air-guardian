@@ -1,16 +1,25 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from contextlib import asynccontextmanager
 from app.api.v1 import aqi
+from app.scheduler.jobs import start_scheduler, stop_scheduler
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    start_scheduler()       # runs on startup
+    yield
+    stop_scheduler()        # runs on shutdown
 
 app = FastAPI(
     title="Delhi Air Guardian API",
     version="1.0.0",
-    description="AI-Powered Air Quality Monitoring for Delhi"
+    description="AI-Powered Air Quality Monitoring for Delhi",
+    lifespan=lifespan
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],  # React dev server
+    allow_origins=["http://localhost:3000"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

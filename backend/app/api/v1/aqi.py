@@ -5,6 +5,8 @@ from app.db.session import get_db
 from app.models.aqi import AQIReading, Station
 from app.schemas.aqi import AQIReadingOut, StationOut
 from typing import List
+from app.services.aqi_fetcher import fetch_and_store_all
+
 
 router = APIRouter(prefix="/aqi", tags=["AQI"])
 
@@ -50,3 +52,9 @@ def get_history(station_id: str, limit: int = 100, db: Session = Depends(get_db)
         .limit(limit)
         .all()
     )
+
+@router.post("/fetch-now")
+def trigger_fetch(db: Session = Depends(get_db)):
+    """Manually trigger AQI data fetch. Use for testing."""
+    results = fetch_and_store_all(db)
+    return {"message": "Fetch complete", **results}

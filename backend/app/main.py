@@ -3,8 +3,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from app.api.v1 import aqi
 from app.scheduler.jobs import start_scheduler, stop_scheduler
-from app.api.v1 import aqi, analytics
-from app.api.v1 import aqi, analytics, predictions
+from app.api.v1 import aqi, analytics, predictions, health, chat
+
 
 
 
@@ -30,11 +30,13 @@ app.add_middleware(
 )
 
 
-app.include_router(aqi.router, prefix="/api/v1")
-app.include_router(analytics.router, prefix="/api/v1")
+
 app.include_router(aqi.router, prefix="/api/v1")
 app.include_router(analytics.router, prefix="/api/v1")
 app.include_router(predictions.router, prefix="/api/v1")
+app.include_router(health.router, prefix="/api/v1")
+app.include_router(chat.router, prefix="/api/v1")
+
 
 @app.get("/")
 def root():
